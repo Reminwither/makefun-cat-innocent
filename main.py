@@ -28,13 +28,25 @@ def decode_image(encoded: str) -> bytes:
 
 
 def validate_png(data: bytes) -> None:
-    """Reject data that is not a PNG or that exceeds the 1 MiB size limit."""
+    """Reject non-PNG data, oversized data, or images that are not 1024x1024."""
     if not data.startswith(PNG_SIGNATURE):
         raise ValueError("embedded image is not a PNG (bad signature)")
     if len(data) > MAX_BYTES:
         raise ValueError(
             f"embedded image is {len(data)} bytes, exceeding the "
             f"{MAX_BYTES}-byte (1 MiB) limit"
+        )
+    # Competition gate: the entry must be exactly 1024x1024. PNG's first chunk
+    # is IHDR; its data opens with big-endian width/height at offsets 16 and 20,
+    # so we can read them directly without decoding the whole image.
+    if len(data) < 24 or data[12:16] != b"IHDR":
+        raise ValueError("embedded image has no valid IHDR chunk")
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    if (width, height) != (1024, 1024):
+        raise ValueError(
+            f"embedded image is {width}x{height}, but the competition "
+            "gate requires exactly 1024x1024"
         )
 
 
