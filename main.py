@@ -4,6 +4,9 @@ The asset ``cat.png`` (1024x1024 PNG, under 1 MiB) is embedded below as base64
 so this script is self-contained. Running it writes exactly one image,
 ``entry.png``, into the directory named by ``MAKEFUN_OUTPUT_DIR`` (default:
 ``/output``).
+
+The joke: the cat raises one red-painted paw like a guilty hand while its clean
+white feet leave a telltale pawprint trail, giving away the 'innocent' culprit.
 """
 import base64
 import binascii
@@ -34,7 +37,7 @@ def validate_png(data: bytes) -> None:
     if len(data) > MAX_BYTES:
         raise ValueError(
             f"embedded image is {len(data)} bytes, exceeding the "
-            f"{MAX_BYTES}-byte (1 MiB) limit"
+            f"1 MiB competition limit ({MAX_BYTES} bytes)"
         )
     # Competition gate: the entry must be exactly 1024x1024. PNG's first chunk
     # is IHDR; its data opens with big-endian width/height at offsets 16 and 20,
